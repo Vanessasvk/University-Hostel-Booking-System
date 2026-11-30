@@ -252,18 +252,18 @@ The latest approved version should be maintained in the project's GitHub reposit
 
 By contributing to the University Hostel Booking System project, team members acknowledge the responsibilities, working agreements and expectations established in this charter.
 
-| Team Member | Role | Signature |
-|---|---|---|
-| Epaphras Asiedu | Product Leader | |
-| Vanessa Van-Kpikpi | Configuration Manager | |
-| Jason Fritz Andoh | CI & Database Configuration Lead | |
-| Enock Nii Korley Tetteh | Modernisation Lead | |
-| Solomon Agyabeng | Modernisation Lead | |
-| Franklin Nii Aryeetey | Quality & Debt Lead | |
-| Nana Akosua Nimfah-Essuma | Quality & Debt Lead | |
-| Michelle Nana Abena Asantewaa Sarfo | Test Lead | |
-| Erica Ama Abakah | v1.0.1 Bug Fix Lead | |
-| Aham Adomah Elienam Tsorblewu | Data & Documentation Lead | |
+| Team Member | Role | 
+|---|---|
+| Epaphras Asiedu | Product Leader | 
+| Vanessa Van-Kpikpi | Configuration Manager | 
+| Jason Fritz Andoh | CI & Database Configuration Lead | 
+| Enock Nii Korley Tetteh | Modernisation Lead | 
+| Solomon Agyabeng | Modernisation Lead | 
+| Franklin Nii Aryeetey | Quality & Debt Lead | 
+| Nana Akosua Nimfah-Essuma | Quality & Debt Lead | 
+| Michelle Nana Abena Asantewaa Sarfo | Test Lead | 
+| Erica Ama Abakah | v1.0.1 Bug Fix Lead | 
+| Aham Adomah Elienam Tsorblewu | Data & Documentation Lead | 
 
 **Project:** University Hostel Booking System  
 **Group:** Group 5  
