@@ -1,10 +1,10 @@
 # TEAM CHARTER
 ## University Hostel Booking System (BHMS)
-### Software Evolution Project – Group 5
+### Software Evolution Project: Group 5
 
 **Project Version:** 1.0.0  
 **Institution:** University of Ghana, Legon  
-**Course:** DCIT 321 – Software Evolution  
+**Course:** DCIT 321, Software Evolution  
 **Project Type:** Software Evolution and Modernisation
 
 ---
@@ -271,5 +271,5 @@ By contributing to the University Hostel Booking System project, team members ac
 
 ---
 
-*University Hostel Booking System – Evolving an existing system through controlled change, modernisation, and continuous improvement.*
+*University Hostel Booking System,  Evolving an existing system through controlled change, modernisation, and continuous improvement.*
 
