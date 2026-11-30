@@ -94,16 +94,83 @@ Additional technologies will be documented as the existing system and its implem
 University-Hostel-Booking-System/
 │
 ├── .github/
-│   ├── ISSUE_TEMPLATE/
-│   │   ├── change_request.md
-│   │   └── bug_report.md
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   └── ISSUE_TEMPLATE/
+│       ├── bug_report
+│       └── change_request.md
+│
+├── client/
+│   ├── public/
 │   │
-│   └── PULL_REQUEST_TEMPLATE.md
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   │   └── api.js
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── index.css
+│   │
+│   ├── .env.example
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
 │
 ├── docs/
+│   ├── charter/
+│   │   └── team-charter.md
+│   │
+│   ├── API-CONTRACT-v1.md
+│   ├── M1-evolution-history.md
+│   ├── M2-maintenance-report.md
+│   ├── M3-change-impact-analysis.md
+│   ├── M4-configuration-management.md
+│   └── M5-technical-debt-register.md
 │
-├── CONTRIBUTING.md
+├── scripts/
+│
+├── server/
+│   ├── src/
+│   │   ├── config/
+│   │   │   └── db.js
+│   │   │
+│   │   ├── controllers/
+│   │   │   ├── authController.js
+│   │   │   ├── bookingController.js
+│   │   │   └── roomController.js
+│   │   │
+│   │   ├── middleware/
+│   │   │   ├── authMiddleware.js
+│   │   │   └── roleMiddleware.js
+│   │   │
+│   │   ├── models/
+│   │   │   ├── Booking.js
+│   │   │   ├── Room.js
+│   │   │   └── Student.js
+│   │   │
+│   │   ├── routes/
+│   │   │   ├── adminRoutes.js
+│   │   │   ├── authRoutes.js
+│   │   │   ├── bookingRoutes.js
+│   │   │   └── roomRoutes.js
+│   │   │
+│   │   ├── services/
+│   │   │   └── receiptService.js
+│   │   │
+│   │   └── app.js
+│   │
+│   ├── tests/
+│   ├── .env.example
+│   ├── package.json
+│   └── server.js
+│
+├── tests/
+│   └── .env.example
+│
+├── .gitignore
+├── package.json
 ├── CHANGELOG.md
+├── CONTRIBUTING.md
 └── README.md
 ```
 
@@ -153,15 +220,20 @@ The project will also incorporate:
 
 ## 11. Project Team
 
+
 | Team Member | Assigned Role |
 |---|---|
-| Team Member 1 | To be assigned |
-| Team Member 2 | To be assigned |
-| Team Member 3 | To be assigned |
-| Team Member 4 | To be assigned |
-| Team Member 5 | To be assigned |
-| Team Member 6 | To be assigned |
-| Team Member 7 | To be assigned |
+| Epaphras Asiedu | Product Leader |
+| Vanessa Van-Kpikpi | Configuration Manager |
+| Jason Fritz Andoh | CI & Database Configuration Lead |
+| Enock Nii Korley Tetteh | Modernisation Lead – Student Authentication |
+| Solomon Agyabeng | Modernisation Lead – Rooms & Booking |
+| Franklin Nii Aryeetey | Quality & Debt Lead – Student UI |
+| Nana Akosua Nimfah-Essuma | Quality & Debt Lead – Admin UI |
+| Michelle Nana Abena Asantewaa Sarfo | Test Lead |
+| Erica Ama Abakah | v1.0.1 Bug Fix Lead |
+| Aham Adomah Elienam Tsorblewu | Data & Documentation Lead |
+
 
 ## 12. Project Status
 
