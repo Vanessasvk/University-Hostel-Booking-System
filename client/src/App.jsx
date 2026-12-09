@@ -1,54 +1,72 @@
-import { useEffect, useState } from 'react';
-import api from './services/api';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import AppLayout from './components/AppLayout';
+import ProtectedRoute from './components/ProtectedRoute';
+import { useAuth } from './context/AuthContext';
 
-function App() {
-  const [status, setStatus] = useState({
-    loading: true,
-    connected: false,
-    message: 'Connecting to BHMS API...',
-  });
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+import Home from './pages/Home';
+import Payments from './pages/Payments';
+import InstalmentPlan from './pages/InstalmentPlan';
+import InstalmentSchedule from './pages/InstalmentSchedule';
+import PenaltyBreakdown from './pages/PenaltyBreakdown';
+import Rooms from './pages/Rooms';
+import RoomChangeRequest from './pages/RoomChangeRequest';
+import RoomChangeStatus from './pages/RoomChangeStatus';
+import AroundBani from './pages/AroundBani';
+import Reviews from './pages/Reviews';
+import Support from './pages/Support';
+import Profile from './pages/Profile';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import NotFound from './pages/NotFound';
 
-  useEffect(() => {
-    api
-      .get('/health')
-      .then((res) => {
-        setStatus({
-          loading: false,
-          connected: true,
-          message: `${res.data.service} (v${res.data.version}) — Online`,
-        });
-      })
-      .catch(() => {
-        setStatus({
-          loading: false,
-          connected: false,
-          message: 'Backend offline. Run "npm run dev" from the repository root.',
-        });
-      });
-  }, []);
-
-  return (
-    <div style={{ maxWidth: '800px', margin: '3rem auto', padding: '0 1.5rem' }}>
-      <header style={{ borderBottom: '1px solid #e4e4e7', paddingBottom: '1rem', marginBottom: '1.5rem' }}>
-        <h1 style={{ fontSize: '1.75rem', fontWeight: 700 }}>Bani Hostel Management System</h1>
-        <p style={{ color: '#52525b', marginTop: '0.25rem' }}>
-          DCIT 321 Software Evolution Simulation — University of Ghana (Legon)
-        </p>
-      </header>
-
-      <section
-        style={{
-          padding: '1rem 1.25rem',
-          borderRadius: '8px',
-          backgroundColor: status.connected ? '#ecfdf5' : '#fef2f2',
-          border: `1px solid ${status.connected ? '#a7f3d0' : '#fecaca'}`,
-          color: status.connected ? '#065f46' : '#991b1b',
-        }}
-      >
-        <strong>System Health:</strong> {status.message}
-      </section>
-    </div>
-  );
+function HomeRedirect() {
+  const { user } = useAuth();
+  if (!user) return <Navigate to="/login" replace />;
+  return <Navigate to={user.role === 'admin' ? '/admin' : '/home'} replace />;
 }
 
-export default App;
+export default function App() {
+  return (
+    <Routes>
+      {/* Public */}
+      <Route path="/" element={<HomeRedirect />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+
+      {/* Student pages – share the bottom tab bar */}
+      <Route
+        element={
+          <ProtectedRoute role="student">
+            <AppLayout />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/home" element={<Home />} />
+        <Route path="/payments" element={<Payments />} />
+        <Route path="/payments/plan" element={<InstalmentPlan />} />
+        <Route path="/payments/instalments" element={<InstalmentSchedule />} />
+        <Route path="/payments/penalty/:no" element={<PenaltyBreakdown />} />
+        <Route path="/rooms" element={<Rooms />} />
+        <Route path="/rooms/change" element={<RoomChangeRequest />} />
+        <Route path="/rooms/change/status" element={<RoomChangeStatus />} />
+        <Route path="/around" element={<AroundBani />} />
+        <Route path="/reviews" element={<Reviews />} />
+        <Route path="/support" element={<Support />} />
+        <Route path="/profile" element={<Profile />} />
+      </Route>
+
+      {/* Staff */}
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute role="admin">
+            <AdminDashboard />
+          </ProtectedRoute>
+        }
+      />
+
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  );
+}
