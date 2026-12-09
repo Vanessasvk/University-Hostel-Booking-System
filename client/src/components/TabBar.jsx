@@ -1,0 +1,23 @@
+import { NavLink } from 'react-router-dom';
+import Icon from './Icon';
+
+const TABS = [
+  { to: '/home', label: 'Home', icon: 'home' },
+  { to: '/rooms', label: 'Book', icon: 'bed' },
+  { to: '/payments', label: 'Payments', icon: 'card' },
+  { to: '/around', label: 'Around', icon: 'pin' },
+  { to: '/support', label: 'Support', icon: 'help' },
+];
+
+export default function TabBar() {
+  return (
+    <nav className="tabbar" aria-label="Main">
+      {TABS.map((tab) => (
+        <NavLink key={tab.to} to={tab.to} className={({ isActive }) => `tabbar__item${isActive ? ' active' : ''}`}>
+          <Icon name={tab.icon} size={22} />
+          {tab.label}
+        </NavLink>
+      ))}
+    </nav>
+  );
+}
