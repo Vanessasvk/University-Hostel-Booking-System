@@ -37,8 +37,7 @@ function validate(step, f) {
     if (!f.lastName.trim()) e.lastName = 'Enter your last name';
     if (!/^\d{6,10}$/.test(f.studentId)) e.studentId = 'Enter your student ID (numbers only)';
     if (!isUgEmail(f.email)) e.email = UG_EMAIL_ERROR;
-    if (!/^0\d{9}$/.test(f.phone.replace(/\s/g, ''))) e.phone = 'Enter a 10-digit phone number, e.g. 024 123 4567';
-    if (!f.dob) e.dob = 'Enter your date of birth';
+    if (f.phone.trim() && !/^0\d{9}$/.test(f.phone.replace(/\s/g, ''))) e.phone = 'Enter a 10-digit phone number, e.g. 024 123 4567';
     if (!f.gender) e.gender = 'Choose one';
   }
   if (step === 1) {
@@ -46,8 +45,7 @@ function validate(step, f) {
     if (!f.level) e.level = 'Choose your level';
   }
   if (step === 2) {
-    if (!f.guardianName.trim()) e.guardianName = 'Enter your guardian’s name';
-    if (!/^0\d{9}$/.test(f.guardianPhone.replace(/\s/g, ''))) e.guardianPhone = 'Enter a 10-digit phone number';
+    if (f.guardianPhone.trim() && !/^0\d{9}$/.test(f.guardianPhone.replace(/\s/g, ''))) e.guardianPhone = 'Enter a 10-digit phone number';
   }
   if (step === 3) {
     if (!PASSWORD_RULES.every((r) => r.test(f.password))) e.password = 'Your password is too weak. Meet all the rules or use the suggestion below.';
@@ -130,13 +128,17 @@ export default function Signup() {
           {step === 0 && (
             <>
               <div className="btn-row" style={{ alignItems: 'flex-start' }}>
-                <Field label="First name" icon="user" value={form.firstName} onChange={set('firstName')} error={errors.firstName} autoComplete="given-name" />
+                <div className="note note--blue">
+                <Icon name="info" size={18} />
+                <span>Demo version: made-up details are fine. Only the email needs to end in @st.ug.edu.gh or @upsamail.edu.gh.</span>
+              </div>
+              <Field label="First name" icon="user" value={form.firstName} onChange={set('firstName')} error={errors.firstName} autoComplete="given-name" />
                 <Field label="Last name" icon="user" value={form.lastName} onChange={set('lastName')} error={errors.lastName} autoComplete="family-name" />
               </div>
               <Field label="Student ID" icon="id" inputMode="numeric" maxLength={10} placeholder="e.g. 10987654" value={form.studentId} onChange={set('studentId')} error={errors.studentId} />
               <Field label="Student email" icon="mail" type="email" placeholder="you@st.ug.edu.gh or @upsamail.edu.gh" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />
-              <Field label="Phone number" icon="phone" type="tel" placeholder="024 123 4567" value={form.phone} onChange={set('phone')} error={errors.phone} autoComplete="tel" />
-              <Field label="Date of birth" icon="cal" type="date" value={form.dob} onChange={set('dob')} error={errors.dob} />
+              <Field label="Phone number (optional)" icon="phone" type="tel" placeholder="024 123 4567" value={form.phone} onChange={set('phone')} error={errors.phone} autoComplete="tel" />
+              <Field label="Date of birth (optional)" icon="cal" type="date" value={form.dob} onChange={set('dob')} error={errors.dob} />
               <div className="field">
                 <span className="field__label">Gender (used for room allocation)</span>
                 <div className="btn-row">
@@ -176,8 +178,8 @@ export default function Signup() {
           {step === 2 && (
             <>
               <p className="text-sm text-muted">We only contact your guardian in an emergency.</p>
-              <Field label="Guardian’s full name" icon="users" value={form.guardianName} onChange={set('guardianName')} error={errors.guardianName} />
-              <Field label="Guardian’s phone" icon="phone" type="tel" placeholder="020 123 4567" value={form.guardianPhone} onChange={set('guardianPhone')} error={errors.guardianPhone} />
+              <Field label="Guardian’s full name (optional)" icon="users" value={form.guardianName} onChange={set('guardianName')} error={errors.guardianName} />
+              <Field label="Guardian’s phone (optional)" icon="phone" type="tel" placeholder="020 123 4567" value={form.guardianPhone} onChange={set('guardianPhone')} error={errors.guardianPhone} />
               <Field label="Relationship (optional)" icon="user" placeholder="e.g. Mother" value={form.guardianRelation} onChange={set('guardianRelation')} />
             </>
           )}
