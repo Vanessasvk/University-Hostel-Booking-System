@@ -53,6 +53,20 @@ export default function Verify() {
   async function submit(e) {
     e.preventDefault();
     setErr('');
+    if (USE_MOCK) {
+      // Demo: no email server, so one tap verifies the account
+      setBusy(true);
+      try {
+        let c = devCode || data?.devCode;
+        if (!c) c = (await resendCode()).devCode;
+        await verify(c);
+        navigate('/rooms?onboarding=1', { replace: true });
+      } catch (ex) {
+        setErr(ex.message);
+        setBusy(false);
+      }
+      return;
+    }
     if (!/^\d{6}$/.test(code)) {
       setErr('Enter the 6-digit code from your email.');
       return;
@@ -107,6 +121,7 @@ export default function Verify() {
             </div>
           </div>
 
+          {!USE_MOCK && (
           <Field
             label="Verification code"
             icon="lock"
@@ -118,12 +133,14 @@ export default function Verify() {
             onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
             error={err}
           />
+          )}
+          {USE_MOCK && err && <span className="field__error">{err}</span>}
 
-          {USE_MOCK && devCode && (
+          {USE_MOCK && (
             <div className="note note--blue">
               <Icon name="info" size={18} />
               <span>
-                Demo version: we’ve filled the code in for you. Just tap <b style={{ display: 'inline', fontSize: 14 }}>Verify and continue</b>.
+                Demo version: no code needed. Just tap <b style={{ display: 'inline', fontSize: 14 }}>Verify and continue</b>.
               </span>
             </div>
           )}
@@ -133,9 +150,9 @@ export default function Verify() {
           </Button>
 
           <div className="row row--between">
-            <button type="button" className="link-btn" disabled={cooldown > 0} onClick={resend} style={{ opacity: cooldown > 0 ? 0.5 : 1 }}>
+            {!USE_MOCK && <button type="button" className="link-btn" disabled={cooldown > 0} onClick={resend} style={{ opacity: cooldown > 0 ? 0.5 : 1 }}>
               {cooldown > 0 ? `Resend code in ${cooldown}s` : 'Resend code'}
-            </button>
+            </button>}
             <button
               type="button"
               className="link-btn"
