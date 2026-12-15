@@ -3,7 +3,6 @@ import { useRef, useState } from 'react';
 import Icon from '../components/Icon';
 import { Badge, Button, Card, Chips, ErrorMessage, Field, IconTile, Loading, PageTitle, SectionHeader, Toast, useToast } from '../components/ui';
 import { getSupport, submitComplaint } from '../services/hostelService';
-import { booking } from '../services/mockData';
 import useAsync from '../utils/useAsync';
 
 const CATEGORIES = ['Plumbing', 'Electrical', 'Wi-Fi', 'Cleaning', 'Security', 'Payment', 'Other'];
@@ -15,14 +14,13 @@ export default function Support() {
   const [form, setForm] = useState({ category: null, urgency: 'Normal', details: '', photo: null });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
-  const [newTickets, setNewTickets] = useState([]);
   const [openFaq, setOpenFaq] = useState(null);
   const [toast, showToast] = useToast();
 
   if (loading) return <Loading />;
   if (error) return <ErrorMessage error={error} onRetry={reload} />;
 
-  const { contacts, tickets, faqs } = data;
+  const { contacts, tickets, faqs, room } = data;
   const tel = (n) => `tel:${n.replace(/\s/g, '')}`;
   const wa = `https://wa.me/233${contacts.whatsapp.replace(/\s/g, '').slice(1)}`;
 
@@ -34,11 +32,11 @@ export default function Support() {
     setErrors(found);
     if (Object.keys(found).length) return;
     setBusy(true);
-    const ticket = await submitComplaint({ ...form, room: booking.room, photo: form.photo?.name || null });
-    setNewTickets([{ id: ticket.id, title: form.details.slice(0, 40), status: 'Submitted', note: 'Just now' }, ...newTickets]);
+    await submitComplaint({ ...form, room, photo: form.photo?.name || null });
+    reload();
     setForm({ category: null, urgency: 'Normal', details: '', photo: null });
     setBusy(false);
-    showToast(`Complaint #${ticket.id} sent. We’ll update you here.`);
+    showToast('Complaint sent. We’ll update you here and in your notifications.');
   }
 
   return (
@@ -85,7 +83,7 @@ export default function Support() {
           {errors.category && <span className="field__error">{errors.category}</span>}
         </div>
         <div className="btn-row">
-          <Field label="Room" value={booking.room} readOnly />
+          <Field label="Room" value={room || 'No room yet'} readOnly />
           <Field label="Urgency" as="select" value={form.urgency} onChange={(e) => setForm({ ...form, urgency: e.target.value })}>
             <option>Low</option>
             <option>Normal</option>
@@ -114,7 +112,8 @@ export default function Support() {
       </form>
 
       <SectionHeader title="My complaints" />
-      {[...newTickets, ...tickets].map((t) => (
+      {tickets.length === 0 && <p className="text-sm text-muted">No complaints yet.</p>}
+      {tickets.map((t) => (
         <Card key={t.id} style={{ gap: 6 }}>
           <div className="row row--between">
             <span className="text-xs text-muted bold">#{t.id}</span>

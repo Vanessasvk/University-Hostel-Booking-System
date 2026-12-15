@@ -1040,3 +1040,340 @@ textarea.field__input {
     justify-content: center;
   }
 }
+
+/* ---------- Payment methods ---------- */
+.pay-methods {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.pay-method {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pay-method--on {
+  border: 2px solid var(--navy);
+  background: var(--blue-bg);
+  padding: 9px 3px;
+}
+
+.pay-method__logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+@media (max-width: 380px) {
+  .pay-methods {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- Notification badge ---------- */
+.dot-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--bg);
+}
+
+.notif {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  width: 100%;
+  text-align: left;
+  color: inherit;
+}
+
+.notif:last-child {
+  border-bottom: 0;
+}
+
+.notif--unread {
+  background: #f5f8ff;
+}
+
+.notif__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--link);
+  flex: none;
+  margin-top: 6px;
+}
+
+/* ---------- Around Bani extras ---------- */
+.contact-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.contact-actions .btn {
+  padding: 9px 6px;
+}
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #4ade80;
+  background: rgba(74, 222, 128, 0.12);
+  border-radius: 999px;
+  padding: 4px 8px;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  animation: pulse 1.6s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ---------- Bibi assistant ---------- */
+.bibi-fab {
+  position: fixed;
+  right: max(16px, calc(50% - 240px + 16px));
+  bottom: calc(var(--tabbar-h) + 14px);
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 52px;
+  padding: 0 16px 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(27, 50, 95, 0.35);
+  cursor: pointer;
+}
+
+.bibi-fab.is-on {
+  box-shadow: 0 0 0 4px rgba(245, 165, 36, 0.45), 0 8px 24px rgba(27, 50, 95, 0.35);
+}
+
+.bibi-fab__label {
+  font-size: 14px;
+}
+
+.bibi {
+  position: fixed;
+  right: max(12px, calc(50% - 240px + 12px));
+  bottom: calc(var(--tabbar-h) + 76px);
+  z-index: 61;
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(540px, calc(100vh - var(--tabbar-h) - 100px));
+  display: flex;
+  flex-direction: column;
+  background: var(--white);
+  border-radius: 20px;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.25);
+  overflow: hidden;
+}
+
+.bibi__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--navy);
+  color: #fff;
+}
+
+.bibi__avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--amber);
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.bibi__icon {
+  border: 0;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.bibi__list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--bg);
+}
+
+.bibi__msg {
+  max-width: 85%;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.4;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bibi__msg--bibi {
+  align-self: flex-start;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 4px;
+}
+
+.bibi__msg--me {
+  align-self: flex-end;
+  background: var(--navy);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+.bibi__action {
+  align-self: flex-start;
+  border: 0;
+  background: var(--blue-bg);
+  color: var(--navy);
+  font-weight: 700;
+  font-size: 13px;
+  border-radius: 8px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+.bibi__typing {
+  letter-spacing: 2px;
+  color: var(--muted, #64748b);
+}
+
+.bibi__chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 12px 0;
+  background: var(--white);
+}
+
+.bibi__chips button {
+  flex: none;
+  border: 1px solid var(--line);
+  background: var(--white);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.bibi__input {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--white);
+}
+
+.bibi__input input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.bibi__mic {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--navy);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.bibi__mic.is-on {
+  background: #dc2626;
+  animation: pulse 1.2s infinite;
+}
+
+.bibi__wake {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px 12px;
+  font-size: 12px;
+  color: #64748b;
+  background: var(--white);
+}
+
+@media (min-width: 900px) {
+  .bibi-fab {
+    right: 28px;
+    bottom: 28px;
+  }
+
+  .bibi {
+    right: 28px;
+    bottom: 92px;
+  }
+}
+
+@media print {
+  .bibi,
+  .bibi-fab {
+    display: none;
+  }
+}

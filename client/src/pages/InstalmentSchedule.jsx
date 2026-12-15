@@ -2,23 +2,39 @@
 import { Link } from 'react-router-dom';
 import Icon from '../components/Icon';
 import { Badge, Button, Card, ErrorMessage, Loading, PageHeader, Progress } from '../components/ui';
-import { getInstalmentPlan, TODAY } from '../services/hostelService';
+import { getInstalmentPlan } from '../services/hostelService';
+import useDbVersion from '../utils/useDb';
 import { formatDate, formatGHS } from '../utils/format';
 import { calculatePenalty, DEFAULT_POLICY } from '../utils/penalty';
 import useAsync from '../utils/useAsync';
 
 export default function InstalmentSchedule() {
-  const { data, loading, error, reload } = useAsync(getInstalmentPlan, []);
+  const version = useDbVersion();
+  const { data, loading, error, reload } = useAsync(getInstalmentPlan, [version]);
 
-  if (loading) return <Loading />;
+  if (loading && !data) return <Loading />;
   if (error) return <ErrorMessage error={error} onRetry={reload} />;
+  if (!data) {
+    return (
+      <>
+        <PageHeader title="Instalments" />
+        <Card style={{ alignItems: 'center', textAlign: 'center' }}>
+          <b>No payment plan yet</b>
+          <span className="text-sm text-muted">Book a room and choose a plan to see your schedule.</span>
+          <Button to="/payments/plan">Choose a plan</Button>
+        </Card>
+      </>
+    );
+  }
+  const TODAY = data.today;
 
   const rows = data.instalments.map((inst) => {
     const paidLate =
       inst.status === 'PAID' && inst.paidDate && new Date(inst.paidDate) > new Date(inst.dueDate);
     const calc =
       inst.status === 'PAID' ? null : calculatePenalty({ amount: inst.amount, dueDate: inst.dueDate, today: TODAY });
-    return { ...inst, paidLate, calc };
+    const status = inst.status === 'PAID' ? 'PAID' : calc.daysLate > 0 ? 'OVERDUE' : 'PENDING';
+    return { ...inst, status, paidLate, calc };
   });
 
   const paid = rows.filter((r) => r.status === 'PAID').reduce((s, r) => s + r.amount, 0);
@@ -73,14 +89,20 @@ export default function InstalmentSchedule() {
                 Instalment {overdue.no} is {overdue.calc.daysLate} days overdue
               </b>
               A {formatGHS(overdue.calc.penalty, { decimals: 2 })} penalty has been added.
-              {overdue.calc.nextIncrease &&
+              {overdue.calc.nextIncrease && overdue.calc.penalty > 0 &&
                 ` It rises to ${formatGHS(overdue.calc.nextIncrease.penalty, { decimals: 2 })} on ${formatDate(overdue.calc.nextIncrease.date, { withYear: false })}.`}
             </div>
           </div>
-          <Button variant="danger" icon="card" block>
+          <Button variant="danger" icon="card" block to="/payments/pay">
             Pay {formatGHS(outstanding, { decimals: 2 })} now
           </Button>
         </div>
+      )}
+
+      {!overdue && open.length > 0 && (
+        <Button icon="card" block to="/payments/pay">
+          Pay next instalment
+        </Button>
       )}
 
       <div className="row row--between">

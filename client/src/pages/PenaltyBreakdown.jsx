@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import Icon from '../components/Icon';
 import { Button, Card, ErrorMessage, Field, Loading, PageHeader, Toast, useToast } from '../components/ui';
-import { getInstalmentPlan, requestWaiver, TODAY } from '../services/hostelService';
+import { getInstalmentPlan, requestWaiver } from '../services/hostelService';
 import { formatDate, formatGHS } from '../utils/format';
 import { calculatePenalty, DEFAULT_POLICY } from '../utils/penalty';
 import useAsync from '../utils/useAsync';
@@ -27,6 +27,8 @@ export default function PenaltyBreakdown() {
   if (loading) return <Loading />;
   if (error) return <ErrorMessage error={error} onRetry={reload} />;
 
+  if (!data) return <p className="empty">No payment plan yet.</p>;
+  const TODAY = data.today;
   const inst = data.instalments.find((i) => String(i.no) === String(no));
   if (!inst) return <p className="empty">Instalment not found.</p>;
 
@@ -138,7 +140,7 @@ export default function PenaltyBreakdown() {
         </form>
       ) : (
         <div className="btn-row">
-          <Button to="/payments/instalments">Pay now</Button>
+          <Button to="/payments/pay">Pay now</Button>
           <Button variant="outline" onClick={() => setShowWaiver(true)}>
             Request waiver
           </Button>

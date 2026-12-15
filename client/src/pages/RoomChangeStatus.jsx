@@ -1,8 +1,8 @@
 // Screen 14 · Room change status (CR-04, FR-EVO-04.4–04.7)
 import { useState } from 'react';
 import Icon from '../components/Icon';
-import { Badge, Button, Card, ErrorMessage, Loading, PageHeader, Toast, useToast } from '../components/ui';
-import { getRoomChange } from '../services/hostelService';
+import { Badge, Button, Card, ErrorMessage, IconTile, Loading, PageHeader, Toast, useToast } from '../components/ui';
+import { cancelRoomChange, getRoomChange } from '../services/hostelService';
 import { formatDate } from '../utils/format';
 import useAsync from '../utils/useAsync';
 
@@ -15,6 +15,20 @@ export default function RoomChangeStatus() {
 
   if (loading) return <Loading />;
   if (error) return <ErrorMessage error={error} onRetry={reload} />;
+
+  if (!data) {
+    return (
+      <>
+        <PageHeader title="My room change" />
+        <Card style={{ alignItems: 'center', textAlign: 'center' }}>
+          <IconTile name="swap" />
+          <b>No room change requests</b>
+          <span className="text-sm text-muted">If you need to move, you can send a request to the hall warden.</span>
+          <Button to="/rooms/change">Request a room change</Button>
+        </Card>
+      </>
+    );
+  }
 
   const status = cancelled ? 'Cancelled' : data.status;
   const canCancel = !cancelled && ['Submitted', 'Under review'].includes(data.status);
@@ -91,7 +105,8 @@ export default function RoomChangeStatus() {
           disabled={!canCancel}
           style={{ color: canCancel ? 'var(--red)' : undefined }}
           title={canCancel ? undefined : 'Requests can only be cancelled before they are approved'}
-          onClick={() => {
+          onClick={async () => {
+            await cancelRoomChange();
             setCancelled(true);
             showToast('Request cancelled.');
           }}
@@ -102,7 +117,8 @@ export default function RoomChangeStatus() {
 
       <h2 className="h-section">Earlier requests</h2>
       <Card flush>
-        {data.history.map((h) => (
+        {(data.history || []).length === 0 && <p className="text-sm text-muted" style={{ padding: 16 }}>No earlier requests.</p>}
+        {(data.history || []).map((h) => (
           <div key={h.id} className="list-item">
             <div className="col grow">
               <b style={{ fontSize: 14 }}>

@@ -6,6 +6,7 @@ import Icon from '../components/Icon';
 import { Button, Field, PasswordField } from '../components/ui';
 import { contacts } from '../services/mockData';
 import { USE_MOCK } from '../services/api';
+import { isUgEmail, UG_EMAIL_ERROR } from '../utils/validation';
 
 export default function Login() {
   const { login } = useAuth();
@@ -20,10 +21,14 @@ export default function Login() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+    if (!isUgEmail(form.email)) {
+      setError(UG_EMAIL_ERROR);
+      return;
+    }
     setBusy(true);
     try {
       const user = await login(form.email.trim(), form.password);
-      const fallback = user.role === 'admin' ? '/admin' : '/home';
+      const fallback = user.role === 'admin' ? '/admin' : user.verified ? '/home' : '/verify';
       navigate(location.state?.from || fallback, { replace: true });
     } catch (err) {
       setError(err?.response?.data?.message || err.message || 'Could not log in.');
@@ -52,7 +57,7 @@ export default function Login() {
             icon="mail"
             type="email"
             autoComplete="email"
-            placeholder="you@st.ug.edu.gh"
+            placeholder="Your student email"
             value={form.email}
             onChange={update('email')}
           />
@@ -96,7 +101,7 @@ export default function Login() {
 
           {USE_MOCK && (
           <p className="text-xs text-muted" style={{ textAlign: 'center' }}>
-            Demo: any email and password logs in as a student. Emails starting with “admin” open the admin dashboard.
+            Demo student: kasante@st.ug.edu.gh / Bani@2026 · Admin: admin@st.ug.edu.gh / Admin@2026 · Or create your own account.
           </p>
           )}
         </form>

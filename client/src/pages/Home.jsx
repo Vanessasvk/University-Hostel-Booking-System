@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Icon from '../components/Icon';
 import { Badge, Button, Card, IconTile, Loading, ErrorMessage, SectionHeader } from '../components/ui';
-import { getHome } from '../services/hostelService';
+import { getHome, outstandingFor } from '../services/hostelService';
 import { formatGHS, initials } from '../utils/format';
 import useAsync from '../utils/useAsync';
+import useDbVersion from '../utils/useDb';
 
 function greeting() {
   const h = new Date().getHours();
@@ -14,18 +15,58 @@ function greeting() {
   return 'Good evening,';
 }
 
+function SetupSteps({ booking, plan }) {
+  const steps = [
+    { label: 'Choose a room', done: Boolean(booking), to: '/rooms?onboarding=1' },
+    { label: 'Pick a payment plan', done: Boolean(plan), to: '/payments/plan?onboarding=1' },
+    { label: 'Pay your first instalment', done: Boolean(plan?.instalments.some((i) => i.status === 'PAID')), to: '/payments/pay?onboarding=1' },
+  ];
+  const nextStep = steps.find((s) => !s.done);
+  if (!nextStep) return null;
+  return (
+    <Card navy>
+      <span className="text-xs bold" style={{ color: 'var(--amber)', letterSpacing: '.04em' }}>
+        GET SET UP · {steps.filter((s) => s.done).length} OF 3 DONE
+      </span>
+      <div style={{ fontSize: 22, fontWeight: 800 }}>{booking ? 'Almost there!' : 'Let’s get you a room'}</div>
+      <div className="stack" style={{ gap: 10 }}>
+        {steps.map((s, i) => (
+          <div key={s.label} className="row" style={{ gap: 10 }}>
+            <span
+              className="num"
+              style={{ background: s.done ? 'var(--green)' : s === nextStep ? 'var(--amber)' : 'var(--navy-2)', color: s === nextStep ? 'var(--navy)' : '#fff' }}
+            >
+              {s.done ? <Icon name="check" size={14} /> : i + 1}
+            </span>
+            <span className="text-sm" style={{ fontWeight: s === nextStep ? 700 : 500, color: s.done ? 'var(--soft)' : '#fff' }}>
+              {s.label}
+            </span>
+          </div>
+        ))}
+      </div>
+      <Button variant="light" to={nextStep.to}>
+        {nextStep.label}
+      </Button>
+    </Card>
+  );
+}
+
 export default function Home() {
   const { user } = useAuth();
-  const { data, loading, error, reload } = useAsync(getHome, []);
+  const version = useDbVersion();
+  const { data, loading, error, reload } = useAsync(getHome, [version]);
 
-  if (loading) return <Loading />;
+  if (loading && !data) return <Loading />;
   if (error) return <ErrorMessage error={error} onRetry={reload} />;
 
-  const { booking, notices, plan, studyRoom } = data;
-  const paid = plan.instalments.filter((i) => i.status === 'PAID').reduce((sum, i) => sum + i.amount, 0);
-  const balance = plan.totalFee - paid;
-  const overdue = plan.instalments.some((i) => i.status === 'OVERDUE');
+  const { booking, notices, plan, payments, studyRoom, unread } = data;
+  const paid = payments.reduce((sum, p) => sum + p.amount, 0);
+  const { items } = outstandingFor(plan);
+  const overdue = items.some((i) => i.penalty > 0 || new Date(i.dueDate) < new Date(plan.today));
+  const balance = booking ? Math.max(0, booking.totalFee - paid) : 0;
+  const fullyPaid = booking && plan && items.length === 0;
   const fullName = `${user.firstName} ${user.lastName}`;
+  const setupDone = booking && plan && plan.instalments.some((i) => i.status === 'PAID');
 
   return (
     <>
@@ -37,50 +78,55 @@ export default function Home() {
           <span className="text-sm text-muted">{greeting()}</span>
           <span style={{ fontSize: 18, fontWeight: 700 }}>{fullName}</span>
         </div>
-        <button type="button" className="round-btn" aria-label="Notifications">
+        <Link to="/notifications" className="round-btn" aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`} style={{ position: 'relative', color: 'var(--ink)' }}>
           <Icon name="bell" />
-        </button>
+          {unread > 0 && <span className="dot-badge">{unread > 9 ? '9+' : unread}</span>}
+        </Link>
       </div>
 
-      <Card navy>
-        <div className="row row--between">
-          <span className="text-xs bold" style={{ color: 'var(--amber)', letterSpacing: '.04em' }}>
-            YOUR ROOM · {booking.academicYear}
-          </span>
-          {overdue ? <Badge tone="red">Payment overdue</Badge> : <Badge tone="green">✓ Fully paid</Badge>}
-        </div>
-        <div style={{ fontSize: 28, fontWeight: 800 }}>
-          {booking.room} · {booking.bed}
-        </div>
-        <p className="text-sm" style={{ color: 'var(--soft)' }}>
-          {booking.block} · {booking.roomType}
-        </p>
-        <div className="grid-3">
-          <div className="stat">
-            <span className="stat__label">Paid</span>
-            <span className="stat__value">{formatGHS(paid)}</span>
+      {!setupDone && <SetupSteps booking={booking} plan={plan} />}
+
+      {booking && setupDone && (
+        <Card navy>
+          <div className="row row--between">
+            <span className="text-xs bold" style={{ color: 'var(--amber)', letterSpacing: '.04em' }}>
+              YOUR ROOM · {booking.academicYear}
+            </span>
+            {overdue ? <Badge tone="red">Payment overdue</Badge> : fullyPaid ? <Badge tone="green">✓ Fully paid</Badge> : <Badge tone="amber">On a plan</Badge>}
           </div>
-          <div className="stat">
-            <span className="stat__label">Balance</span>
-            <span className="stat__value">{formatGHS(balance)}</span>
+          <div style={{ fontSize: 28, fontWeight: 800 }}>
+            {booking.room} · {booking.bed}
           </div>
-          <div className="stat">
-            <span className="stat__label">Status</span>
-            <span className="stat__value">{booking.status}</span>
+          <p className="text-sm" style={{ color: 'var(--soft)' }}>
+            {booking.block} · {booking.roomType}
+          </p>
+          <div className="grid-3">
+            <div className="stat">
+              <span className="stat__label">Paid</span>
+              <span className="stat__value">{formatGHS(paid)}</span>
+            </div>
+            <div className="stat">
+              <span className="stat__label">Balance</span>
+              <span className="stat__value">{formatGHS(balance)}</span>
+            </div>
+            <div className="stat">
+              <span className="stat__label">Status</span>
+              <span className="stat__value">{booking.status}</span>
+            </div>
           </div>
-        </div>
-        <div className="btn-row">
-          <Button variant="light" disabled={overdue} title={overdue ? 'Clear your balance to check in' : undefined}>
-            Check in
-          </Button>
-          <Button variant="dark" to="/payments">
-            View details
-          </Button>
-        </div>
-      </Card>
+          <div className="btn-row">
+            <Button variant="light" disabled={!fullyPaid} title={fullyPaid ? undefined : 'Clear your balance to check in'}>
+              Check in
+            </Button>
+            <Button variant="dark" to={items.length ? '/payments/pay' : '/payments'}>
+              {items.length ? 'Pay now' : 'View details'}
+            </Button>
+          </div>
+        </Card>
+      )}
 
       <div className="grid-4">
-        <Link to="/payments/instalments" className="quick">
+        <Link to={plan ? '/payments/pay' : booking ? '/payments/plan' : '/rooms?onboarding=1'} className="quick">
           <IconTile name="card" />
           Pay fees
         </Link>
@@ -88,9 +134,9 @@ export default function Home() {
           <IconTile name="bed" />
           Book room
         </Link>
-        <Link to="/signup?stay=vacation" className="quick">
-          <IconTile name="sun" />
-          Vacation
+        <Link to="/notifications" className="quick">
+          <IconTile name="bell" />
+          Alerts
         </Link>
         <Link to="/support#report" className="quick">
           <IconTile name="alert" tone="red" />
@@ -98,13 +144,13 @@ export default function Home() {
         </Link>
       </div>
 
-      <SectionHeader title="Notices" action="See all" onAction={() => {}} />
+      <SectionHeader title="Notices" />
       {notices.map((n) => (
         <Card key={n.id}>
           <div className="row row--top" style={{ gap: 12 }}>
             <IconTile name="bell" tone="amber" />
             <div className="col">
-              <span className="bold text-sm" style={{ fontSize: 14 }}>
+              <span className="bold" style={{ fontSize: 14 }}>
                 {n.title}
               </span>
               <span className="text-sm text-muted">{n.body}</span>
