@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Icon from '../components/Icon';
-import { Button, Chips, ErrorMessage, Field, Loading, Note, PageHeader } from '../components/ui';
+import { Button, Card, Chips, ErrorMessage, Field, IconTile, Loading, Note, PageHeader } from '../components/ui';
 import { getRoomChangeOptions, submitRoomChange } from '../services/hostelService';
 import { formatGHS } from '../utils/format';
 import useAsync from '../utils/useAsync';
@@ -26,6 +26,19 @@ export default function RoomChangeRequest() {
   if (error) return <ErrorMessage error={error} onRetry={reload} />;
 
   const { booking, reasons, blocks, roomTypes } = data;
+  if (!booking) {
+    return (
+      <>
+        <PageHeader title="Request a room change" />
+        <Card style={{ alignItems: 'center', textAlign: 'center' }}>
+          <IconTile name="bed" />
+          <b>You don’t have a room yet</b>
+          <span className="text-sm text-muted">Book a room first. You can ask to change it later.</span>
+          <Button to="/rooms">Find a room</Button>
+        </Card>
+      </>
+    );
+  }
   const diff = (roomTypes[form.roomType] ?? booking.totalFee) - booking.totalFee;
   const set = (key) => (e) => setForm({ ...form, [key]: e?.target ? e.target.value : e });
 

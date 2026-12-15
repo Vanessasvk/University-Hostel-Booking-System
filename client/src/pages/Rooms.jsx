@@ -1,6 +1,6 @@
 // Screen 05 · Book a room (FR-BASE-02)
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon';
 import { Badge, Button, Card, Chips, ErrorMessage, IconTile, Loading, PageTitle, SectionHeader, Toast, useToast } from '../components/ui';
 import { bookRoom, getRooms } from '../services/hostelService';
@@ -17,22 +17,59 @@ export default function Rooms() {
   const [search, setSearch] = useState('');
   const [sortAsc, setSortAsc] = useState(true);
   const [toast, showToast] = useToast();
+  const [busyId, setBusyId] = useState(null);
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const onboarding = params.get('onboarding') === '1';
 
   const filters = useMemo(() => ({ block, size: SIZES[size], ac }), [block, size, ac]);
-  const { data: rooms, loading, error, reload } = useAsync(() => getRooms(filters), [filters]);
+  const { data, loading, error, reload } = useAsync(() => getRooms(filters), [filters]);
+  const rooms = data?.rooms;
+  const myBooking = data?.booking;
+  const gender = data?.gender;
 
   const visible = (rooms || [])
     .filter((r) => r.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => (sortAsc ? a.price - b.price : b.price - a.price));
 
   async function book(room) {
-    await bookRoom(room.id);
-    showToast(`Bed reserved in ${room.name}. Choose a payment plan to confirm it.`);
+    setBusyId(room.id);
+    try {
+      const res = await bookRoom(room.id);
+      showToast(`Bed reserved in ${res.room}. Next, choose how to pay.`);
+      setTimeout(() => navigate(`/payments/plan${onboarding ? '?onboarding=1' : ''}`), 900);
+    } catch (err) {
+      showToast(err.message);
+      setBusyId(null);
+      reload();
+    }
   }
 
   return (
     <>
+      {onboarding && !myBooking && (
+        <div className="note note--blue" style={{ alignItems: 'center' }}>
+          <span className="num" style={{ background: 'var(--amber)', color: 'var(--navy)' }}>1</span>
+          <div>
+            <b>Step 1 of 3 · Choose your room</b>
+            Next you’ll pick a payment plan, then pay your first instalment.
+          </div>
+        </div>
+      )}
       <PageTitle title="Find a room" subtitle="Live availability for 2026/27" />
+
+      {myBooking && (
+        <Card style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <IconTile name="bed" tone="green" />
+          <div className="col grow">
+            <b style={{ fontSize: 14 }}>
+              Your room: {myBooking.room} · {myBooking.block}
+            </b>
+            <span className="text-xs text-muted">To move, request a room change below.</span>
+          </div>
+          <Badge tone="green">{myBooking.status}</Badge>
+        </Card>
+      )}
 
       <label className="field__box">
         <Icon name="search" size={18} />
@@ -77,6 +114,8 @@ export default function Rooms() {
 
       {visible.map((r) => {
         const full = r.bedsLeft === 0;
+        const wrongGender = gender && r.gender !== gender;
+        const blocked = full || wrongGender || Boolean(myBooking);
         return (
           <Card key={r.id} style={{ gap: 10 }}>
             <div className="row" style={{ gap: 12 }}>
@@ -105,8 +144,8 @@ export default function Rooms() {
                   per bed / year
                 </span>
               </div>
-              <Button size="sm" disabled={full} onClick={() => book(r)}>
-                {full ? 'Full' : 'Book bed'}
+              <Button size="sm" disabled={blocked || busyId === r.id} onClick={() => book(r)} title={wrongGender ? `For ${r.gender.toLowerCase()} students` : undefined}>
+                {full ? 'Full' : wrongGender ? `${r.gender} only` : myBooking ? 'Book bed' : busyId === r.id ? 'Booking…' : 'Book bed'}
               </Button>
             </div>
           </Card>

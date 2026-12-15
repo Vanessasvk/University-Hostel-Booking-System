@@ -1,7 +1,7 @@
 // Screen 10 · Choose instalment plan (CR-05, FR-EVO-05.1–05.2)
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Badge, Button, Card, ErrorMessage, Loading, Note, PageHeader } from '../components/ui';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Badge, Button, Card, ErrorMessage, IconTile, Loading, Note, PageHeader } from '../components/ui';
 import { choosePlan, getPlanOptions } from '../services/hostelService';
 import { formatDate, formatGHS } from '../utils/format';
 import { DEFAULT_POLICY } from '../utils/penalty';
@@ -17,6 +17,8 @@ function buildSchedule(plan, totalFee, dueDates) {
 
 export default function InstalmentPlan() {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const onboarding = params.get('onboarding') === '1';
   const { data, loading, error, reload } = useAsync(getPlanOptions, []);
   const [selected, setSelected] = useState('three');
   const [agree, setAgree] = useState(false);
@@ -25,20 +27,45 @@ export default function InstalmentPlan() {
   if (loading) return <Loading />;
   if (error) return <ErrorMessage error={error} onRetry={reload} />;
 
-  const { plans, dueDates, totalFee } = data;
+  const { plans, dueDates, totalFee, booking } = data;
+
+  if (!booking) {
+    return (
+      <>
+        <PageHeader title="Payment plan" />
+        <Card style={{ alignItems: 'center', textAlign: 'center' }}>
+          <IconTile name="bed" />
+          <b>Choose a room first</b>
+          <span className="text-sm text-muted">Your payment plan is based on the price of your room.</span>
+          <Button to="/rooms?onboarding=1">Find a room</Button>
+        </Card>
+      </>
+    );
+  }
   const plan = plans.find((p) => p.id === selected);
   const schedule = buildSchedule(plan, totalFee, dueDates);
 
   async function confirm() {
     setBusy(true);
     await choosePlan(selected);
-    navigate('/payments/instalments');
+    navigate(onboarding ? '/payments/pay?onboarding=1' : '/payments/instalments');
   }
 
   return (
     <>
+      {onboarding && (
+        <div className="note note--blue" style={{ alignItems: 'center' }}>
+          <span className="num" style={{ background: 'var(--amber)', color: 'var(--navy)' }}>2</span>
+          <div>
+            <b>Step 2 of 3 · Choose how to pay</b>
+            Pay in full or spread it out. You’ll pay the first part next.
+          </div>
+        </div>
+      )}
       <PageHeader title="Payment plan" />
-      <p className="text-sm text-muted">Room LB-214 · Liberation Block · 2026/27</p>
+      <p className="text-sm text-muted">
+        Room {booking.room} · {booking.block} · {booking.academicYear}
+      </p>
 
       <div className="row row--between" style={{ background: 'var(--navy)', color: '#fff', borderRadius: 16, padding: 16 }}>
         <span className="text-sm" style={{ color: 'var(--soft)' }}>

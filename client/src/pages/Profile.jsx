@@ -4,7 +4,6 @@ import Icon from '../components/Icon';
 import { Badge, Card, ErrorMessage, IconTile, Loading, SectionHeader } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { getProfile } from '../services/hostelService';
-import { booking } from '../services/mockData';
 import { formatDate, initials, maskPhone } from '../utils/format';
 import useAsync from '../utils/useAsync';
 
@@ -73,12 +72,16 @@ export default function Profile() {
           <div className="col" style={{ gap: 4 }}>
             <b style={{ fontSize: 20, fontWeight: 800 }}>{fullName}</b>
             <span className="text-sm" style={{ color: 'var(--soft)' }}>
-              Student ID {p.studentId} · Level {p.level}
+              {p.institution} · ID {p.studentId}{p.level ? ` · Level ${p.level}` : ''}
             </span>
             <span className="row" style={{ gap: 6 }}>
-              <Badge tone="white">
-                {booking.room} · {booking.block.replace(' Block', '')}
-              </Badge>
+              {p.booking ? (
+                <Badge tone="white">
+                  {p.booking.room} · {p.booking.block.replace(' Block', '')}
+                </Badge>
+              ) : (
+                <Badge tone="amber">No room yet</Badge>
+              )}
             </span>
           </div>
         </div>

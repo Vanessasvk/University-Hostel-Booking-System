@@ -17,6 +17,9 @@ import AroundBani from './pages/AroundBani';
 import Reviews from './pages/Reviews';
 import Support from './pages/Support';
 import Profile from './pages/Profile';
+import Verify from './pages/Verify';
+import Notifications from './pages/Notifications';
+import PaymentCheckout from './pages/PaymentCheckout';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import NotFound from './pages/NotFound';
 
@@ -33,6 +36,14 @@ export default function App() {
       <Route path="/" element={<HomeRedirect />} />
       <Route path="/login" element={<Login />} />
       <Route path="/signup" element={<Signup />} />
+      <Route
+        path="/verify"
+        element={
+          <ProtectedRoute role="student" allowUnverified>
+            <Verify />
+          </ProtectedRoute>
+        }
+      />
 
       {/* Student pages – share the bottom tab bar */}
       <Route
@@ -45,6 +56,7 @@ export default function App() {
         <Route path="/home" element={<Home />} />
         <Route path="/payments" element={<Payments />} />
         <Route path="/payments/plan" element={<InstalmentPlan />} />
+        <Route path="/payments/pay" element={<PaymentCheckout />} />
         <Route path="/payments/instalments" element={<InstalmentSchedule />} />
         <Route path="/payments/penalty/:no" element={<PenaltyBreakdown />} />
         <Route path="/rooms" element={<Rooms />} />
@@ -54,6 +66,7 @@ export default function App() {
         <Route path="/reviews" element={<Reviews />} />
         <Route path="/support" element={<Support />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/notifications" element={<Notifications />} />
       </Route>
 
       {/* Staff */}
