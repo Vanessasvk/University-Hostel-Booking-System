@@ -922,3 +922,121 @@ textarea.field__input {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* ---------- Desktop / laptop layout (wider screens) ---------- */
+.tabbar__brand,
+.tabbar__item--desktop {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  body {
+    background: var(--bg);
+  }
+
+  .app {
+    max-width: none;
+    display: flex;
+    align-items: flex-start;
+    box-shadow: none;
+  }
+
+  /* Bottom tab bar becomes a left sidebar */
+  .tabbar {
+    position: sticky;
+    top: 0;
+    left: auto;
+    transform: none;
+    order: -1;
+    flex: none;
+    width: 240px;
+    max-width: none;
+    height: 100vh;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 24px 16px;
+    border-top: 0;
+    background: var(--navy);
+  }
+
+  .tabbar__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 8px 24px;
+    color: var(--white);
+  }
+
+  .tabbar__logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--navy);
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tabbar__item,
+  .tabbar__item--desktop {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    width: auto;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+    color: var(--soft);
+  }
+
+  .tabbar__item.active {
+    background: var(--navy-2);
+    color: var(--white);
+  }
+
+  .page {
+    flex: 1;
+    min-width: 0;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 36px 40px 48px;
+  }
+
+  .toast {
+    bottom: 24px;
+    left: calc(50% + 120px);
+  }
+
+  .profile-hero {
+    margin: 0 !important;
+    border-radius: 20px !important;
+  }
+
+  /* Log in / sign up: navy panel on the left, form on the right */
+  .app > .auth {
+    flex: 1;
+  }
+
+  .auth {
+    flex-direction: row;
+  }
+
+  .auth__hero {
+    flex: 1;
+    justify-content: center;
+    padding: 64px;
+  }
+
+  .auth__sheet {
+    flex: none;
+    width: 520px;
+    border-radius: 28px 0 0 28px;
+    padding: 48px;
+    justify-content: center;
+  }
+}
