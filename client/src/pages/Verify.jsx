@@ -28,7 +28,7 @@ export default function Verify() {
 
   // Step 1: student ID check against UG records (simulated)
   useEffect(() => {
-    const t = setTimeout(() => setIdChecked(true), 1400);
+    const t = setTimeout(() => setIdChecked(true), USE_MOCK ? 600 : 1400);
     return () => clearTimeout(t);
   }, []);
 
@@ -41,6 +41,11 @@ export default function Verify() {
   useEffect(() => {
     if (data?.devCode && !devCode) setDevCode(data.devCode);
   }, [data, devCode]);
+
+  // Demo: no real email is sent, so fill the code in for the user
+  useEffect(() => {
+    if (USE_MOCK && devCode) setCode(devCode);
+  }, [devCode]);
 
   if (loading) return <div className="app"><Loading /></div>;
   if (error) return <div className="app"><ErrorMessage error={error} onRetry={reload} /></div>;
@@ -97,7 +102,7 @@ export default function Verify() {
               </span>
               <div className="col grow">
                 <b style={{ fontSize: 14 }}>{data.email}</b>
-                <span className="text-xs text-muted">We sent a 6-digit code to this email</span>
+                <span className="text-xs text-muted">{USE_MOCK ? 'Demo: no real email is sent' : 'We sent a 6-digit code to this email'}</span>
               </div>
             </div>
           </div>
@@ -118,7 +123,7 @@ export default function Verify() {
             <div className="note note--blue">
               <Icon name="info" size={18} />
               <span>
-                Demo mode (no email server yet): your code is <b style={{ display: 'inline', fontSize: 14 }}>{devCode}</b>
+                Demo version: we’ve filled the code in for you. Just tap <b style={{ display: 'inline', fontSize: 14 }}>Verify and continue</b>.
               </span>
             </div>
           )}
