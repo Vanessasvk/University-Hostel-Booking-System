@@ -56,7 +56,7 @@ export default function Profile() {
 
   return (
     <>
-      <div className="card card--navy" style={{ margin: '-16px -20px 0', borderRadius: '0 0 28px 28px', gap: 16 }}>
+      <div className="card card--navy profile-hero" style={{ margin: '-16px -20px 0', borderRadius: '0 0 28px 28px', gap: 16 }}>
         <div className="row row--between">
           <button type="button" className="round-btn" style={{ background: 'var(--navy-2)', border: 0, color: '#fff', width: 40, height: 40 }} onClick={() => navigate(-1)} aria-label="Go back">
             <Icon name="back" />
