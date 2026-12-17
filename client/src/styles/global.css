@@ -1377,3 +1377,17 @@ textarea.field__input {
     display: none;
   }
 }
+
+.demo-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.demo-box .btn-row {
+  flex-wrap: wrap;
+}

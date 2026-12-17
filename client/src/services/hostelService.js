@@ -7,7 +7,7 @@ import api, { USE_MOCK } from './api';
 import * as mock from './mockData';
 import { addNotification, db, getRecord, newStudentRecord, save, updateRecord } from './mockDb';
 import { calculatePenalty } from '../utils/penalty';
-import { isUgEmail, UG_EMAIL_ERROR } from '../utils/validation';
+import { isUgEmail, schoolForEmail, UG_EMAIL_ERROR } from '../utils/validation';
 
 const wait = (data, ms = 250) =>
   new Promise((resolve) => setTimeout(() => resolve(data == null ? data : structuredClone(data)), ms));
@@ -31,17 +31,47 @@ function requireRecord() {
 // ---------- Auth & profile (FR-BASE-01) ----------
 export async function login(email, password) {
   if (!isUgEmail(email)) return fail(UG_EMAIL_ERROR, 150);
-  if (!password) return fail('Enter your password.', 150);
+  if (!USE_MOCK && !password) return fail('Enter your password.', 150);
   if (!USE_MOCK) return api.post('/auth/login', { email, password }).then(body);
 
+  // DEMO LOGIN (presentation mode): any UG/UPSA email + any password gets in.
+  // A new email gets a fresh, already-verified demo account on the spot.
   const key = email.trim().toLowerCase();
   if (key === ADMIN_EMAIL) {
-    if (password !== ADMIN_PASSWORD) return fail('Wrong password. Try again.');
     return wait({ token: 'mock-admin-token', user: { ...mock.adminUser, email: ADMIN_EMAIL } });
   }
-  const rec = getRecord(key);
-  if (!rec) return fail('No account found with this email. Create an account first.');
-  if (rec.password !== password) return fail('Wrong password. Try again.');
+  let rec = getRecord(key);
+  if (!rec) {
+    const local = key.split('@')[0].replace(/[^a-z]+/g, ' ').trim() || 'student';
+    const parts = local.split(' ').map((w) => w[0].toUpperCase() + w.slice(1));
+    rec = newStudentRecord(
+      {
+        firstName: parts[0],
+        lastName: parts[1] || 'Student',
+        studentId: String(Math.floor(10000000 + Math.random() * 89999999)),
+        email: key,
+        phone: '',
+        institution: schoolForEmail(key) || 'University of Ghana',
+        programme: '',
+        level: 100,
+        gender: null,
+        dob: '',
+        guardianName: '',
+        guardianPhone: '',
+      },
+      password,
+      null,
+    );
+    rec.verified = true;
+    save((d) => {
+      d.users[key] = rec;
+    });
+  } else if (!rec.verified) {
+    rec = updateRecord((r) => {
+      r.verified = true;
+      delete r.verificationCode;
+    }, key);
+  }
   return wait({ token: `mock-${key}`, user: sessionUser(rec) });
 }
 
@@ -126,7 +156,7 @@ export async function bookRoom(roomId) {
   const room = mock.rooms.find((r) => r.id === roomId);
   const taken = db().bedsTaken[roomId] || 0;
   if (!room || room.bedsLeft - taken <= 0) return fail('Sorry, that room just filled up. Please pick another.');
-  if (room.gender !== rec.profile.gender) return fail(`This room is for ${room.gender.toLowerCase()} students.`);
+  if (rec.profile.gender && room.gender !== rec.profile.gender) return fail(`This room is for ${room.gender.toLowerCase()} students.`);
 
   const number = `${PREFIX[room.block] || 'RM'}-${100 + Math.floor(Math.random() * 300)}`;
   save((d) => {
