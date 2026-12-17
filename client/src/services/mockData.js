@@ -68,9 +68,9 @@ export const payments = [
 ];
 
 export const plans = [
-  { id: 'full', name: 'Pay in full', description: 'One payment by 15 Aug 2026', tag: 'No penalty risk', split: [1] },
-  { id: 'two', name: '2 instalments', description: '60% by 15 Aug · 40% by 15 Sep', split: [0.6, 0.4] },
-  { id: 'three', name: '3 instalments', description: '50% · 30% · 20%, last one by 12 Oct', tag: 'Most popular', split: [0.5, 0.3, 0.2] },
+  { id: 'full', name: 'Pay in full', description: 'One payment within 7 days', tag: 'No penalty risk', split: [1] },
+  { id: 'two', name: '2 instalments', description: '60% within 7 days · 40% a month later', split: [0.6, 0.4] },
+  { id: 'three', name: '3 instalments', description: '50% · 30% · 20%, one payment a month', tag: 'Most popular', split: [0.5, 0.3, 0.2] },
 ];
 
 export const dueDates = ['2026-08-15', '2026-09-15', '2026-10-12'];

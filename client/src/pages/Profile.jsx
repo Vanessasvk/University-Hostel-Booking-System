@@ -4,7 +4,9 @@ import Icon from '../components/Icon';
 import { Badge, Card, ErrorMessage, IconTile, Loading, SectionHeader } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { getProfile } from '../services/hostelService';
-import { booking } from '../services/mockData';
+import { USE_MOCK } from '../services/api';
+
+const DEMO_ADMIN = 'admin@st.ug.edu.gh';
 import { formatDate, initials, maskPhone } from '../utils/format';
 import useAsync from '../utils/useAsync';
 
@@ -43,7 +45,7 @@ function NavRow({ icon, label, sub, danger, onClick }) {
 
 export default function Profile() {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, login } = useAuth();
   const { data: p, loading, error, reload } = useAsync(getProfile, []);
 
   if (loading) return <Loading />;
@@ -56,7 +58,7 @@ export default function Profile() {
 
   return (
     <>
-      <div className="card card--navy" style={{ margin: '-16px -20px 0', borderRadius: '0 0 28px 28px', gap: 16 }}>
+      <div className="card card--navy profile-hero" style={{ margin: '-16px -20px 0', borderRadius: '0 0 28px 28px', gap: 16 }}>
         <div className="row row--between">
           <button type="button" className="round-btn" style={{ background: 'var(--navy-2)', border: 0, color: '#fff', width: 40, height: 40 }} onClick={() => navigate(-1)} aria-label="Go back">
             <Icon name="back" />
@@ -73,12 +75,16 @@ export default function Profile() {
           <div className="col" style={{ gap: 4 }}>
             <b style={{ fontSize: 20, fontWeight: 800 }}>{fullName}</b>
             <span className="text-sm" style={{ color: 'var(--soft)' }}>
-              Student ID {p.studentId} · Level {p.level}
+              {p.institution} · ID {p.studentId}{p.level ? ` · Level ${p.level}` : ''}
             </span>
             <span className="row" style={{ gap: 6 }}>
-              <Badge tone="white">
-                {booking.room} · {booking.block.replace(' Block', '')}
-              </Badge>
+              {p.booking ? (
+                <Badge tone="white">
+                  {p.booking.room} · {p.booking.block.replace(' Block', '')}
+                </Badge>
+              ) : (
+                <Badge tone="amber">No room yet</Badge>
+              )}
             </span>
           </div>
         </div>
@@ -119,6 +125,11 @@ export default function Profile() {
         <NavRow icon="star" label="Rate Bani" sub="Share your experience" onClick={() => navigate('/reviews')} />
         <NavRow icon="doc" label="Tenancy agreement" sub="Signed · 2026/27" />
       </Card>
+      {USE_MOCK && (
+        <Card flush>
+          <NavRow icon="grid" label="Switch to admin view" sub="Demo: see the hall office dashboard" onClick={() => login(DEMO_ADMIN, 'demo').then(() => navigate('/admin'))} />
+        </Card>
+      )}
       <Card flush>
         <NavRow
           icon="logout"

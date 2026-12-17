@@ -4,15 +4,11 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Icon from '../components/Icon';
 import { Button, Chips, Field, PasswordField } from '../components/ui';
+import { PASSWORD_RULES, passwordStrength, STRENGTH_LABEL, suggestPassword } from '../utils/password';
+import { isUgEmail, schoolForEmail, UG_EMAIL_ERROR } from '../utils/validation';
 
 const STEPS = ['About you', 'School', 'Guardian', 'Password'];
 
-export const PASSWORD_RULES = [
-  { label: 'At least 8 characters', test: (p) => p.length >= 8 },
-  { label: 'Upper and lower case letters', test: (p) => /[a-z]/.test(p) && /[A-Z]/.test(p) },
-  { label: 'A number', test: (p) => /\d/.test(p) },
-  { label: 'A special character (e.g. ? , /)', test: (p) => /[^A-Za-z0-9]/.test(p) },
-];
 
 const EMPTY = {
   firstName: '',
@@ -39,10 +35,9 @@ function validate(step, f) {
   if (step === 0) {
     if (!f.firstName.trim()) e.firstName = 'Enter your first name';
     if (!f.lastName.trim()) e.lastName = 'Enter your last name';
-    if (!/^\d{8}$/.test(f.studentId)) e.studentId = 'Student ID must be 8 digits';
-    if (!/^\S+@\S+\.\S+$/.test(f.email)) e.email = 'Enter a valid email';
-    if (!/^0\d{9}$/.test(f.phone.replace(/\s/g, ''))) e.phone = 'Enter a 10-digit phone number, e.g. 024 123 4567';
-    if (!f.dob) e.dob = 'Enter your date of birth';
+    if (!/^\d{6,10}$/.test(f.studentId)) e.studentId = 'Enter your student ID (numbers only)';
+    if (!isUgEmail(f.email)) e.email = UG_EMAIL_ERROR;
+    if (f.phone.trim() && !/^0\d{9}$/.test(f.phone.replace(/\s/g, ''))) e.phone = 'Enter a 10-digit phone number, e.g. 024 123 4567';
     if (!f.gender) e.gender = 'Choose one';
   }
   if (step === 1) {
@@ -50,11 +45,10 @@ function validate(step, f) {
     if (!f.level) e.level = 'Choose your level';
   }
   if (step === 2) {
-    if (!f.guardianName.trim()) e.guardianName = 'Enter your guardian’s name';
-    if (!/^0\d{9}$/.test(f.guardianPhone.replace(/\s/g, ''))) e.guardianPhone = 'Enter a 10-digit phone number';
+    if (f.guardianPhone.trim() && !/^0\d{9}$/.test(f.guardianPhone.replace(/\s/g, ''))) e.guardianPhone = 'Enter a 10-digit phone number';
   }
   if (step === 3) {
-    if (!PASSWORD_RULES.every((r) => r.test(f.password))) e.password = 'Your password doesn’t meet all the rules yet';
+    if (!PASSWORD_RULES.every((r) => r.test(f.password))) e.password = 'Your password is too weak. Meet all the rules or use the suggestion below.';
     if (f.confirm !== f.password) e.confirm = 'Passwords don’t match';
     if (!f.agree) e.agree = 'Please accept the hall terms';
   }
@@ -72,6 +66,8 @@ export default function Signup() {
   });
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
+  const [suggestion, setSuggestion] = useState(suggestPassword);
+  const strength = passwordStrength(form.password);
 
   const set = (key) => (e) => setForm({ ...form, [key]: e?.target ? e.target.value : e });
 
@@ -81,6 +77,7 @@ export default function Signup() {
     setErrors(found);
     if (Object.keys(found).length) return;
     if (step < STEPS.length - 1) {
+      if (step === 0) setForm((f) => ({ ...f, institution: schoolForEmail(f.email) || f.institution }));
       setStep(step + 1);
       window.scrollTo(0, 0);
       return;
@@ -88,8 +85,8 @@ export default function Signup() {
     setBusy(true);
     try {
       const { confirm, agree, ...details } = form;
-      await register(details);
-      navigate('/home', { replace: true });
+      const res = await register(details);
+      navigate('/verify', { replace: true, state: { devCode: res.devCode, fresh: true } });
     } catch (err) {
       setErrors({ submit: err?.response?.data?.message || err.message });
     } finally {
@@ -131,13 +128,17 @@ export default function Signup() {
           {step === 0 && (
             <>
               <div className="btn-row" style={{ alignItems: 'flex-start' }}>
-                <Field label="First name" icon="user" value={form.firstName} onChange={set('firstName')} error={errors.firstName} autoComplete="given-name" />
+                <div className="note note--blue">
+                <Icon name="info" size={18} />
+                <span>Demo version: made-up details are fine. Only the email needs to end in @st.ug.edu.gh or @upsamail.edu.gh.</span>
+              </div>
+              <Field label="First name" icon="user" value={form.firstName} onChange={set('firstName')} error={errors.firstName} autoComplete="given-name" />
                 <Field label="Last name" icon="user" value={form.lastName} onChange={set('lastName')} error={errors.lastName} autoComplete="family-name" />
               </div>
-              <Field label="Student ID" icon="id" inputMode="numeric" maxLength={8} placeholder="8-digit UG ID" value={form.studentId} onChange={set('studentId')} error={errors.studentId} />
-              <Field label="Student email" icon="mail" type="email" placeholder="you@st.ug.edu.gh" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />
-              <Field label="Phone number" icon="phone" type="tel" placeholder="024 123 4567" value={form.phone} onChange={set('phone')} error={errors.phone} autoComplete="tel" />
-              <Field label="Date of birth" icon="cal" type="date" value={form.dob} onChange={set('dob')} error={errors.dob} />
+              <Field label="Student ID" icon="id" inputMode="numeric" maxLength={10} placeholder="e.g. 10987654" value={form.studentId} onChange={set('studentId')} error={errors.studentId} />
+              <Field label="Student email" icon="mail" type="email" placeholder="you@st.ug.edu.gh or @upsamail.edu.gh" value={form.email} onChange={set('email')} error={errors.email} autoComplete="email" />
+              <Field label="Phone number (optional)" icon="phone" type="tel" placeholder="024 123 4567" value={form.phone} onChange={set('phone')} error={errors.phone} autoComplete="tel" />
+              <Field label="Date of birth (optional)" icon="cal" type="date" value={form.dob} onChange={set('dob')} error={errors.dob} />
               <div className="field">
                 <span className="field__label">Gender (used for room allocation)</span>
                 <div className="btn-row">
@@ -156,7 +157,7 @@ export default function Signup() {
             <>
               <Field label="Institution" icon="cap" as="select" value={form.institution} onChange={set('institution')}>
                 <option>University of Ghana</option>
-                <option>Other institution</option>
+                <option>UPSA</option>
               </Field>
               <Field label="Programme" icon="book" placeholder="e.g. BSc Information Technology" value={form.programme} onChange={set('programme')} error={errors.programme} />
               <Field label="Level" icon="cap" as="select" value={form.level} onChange={set('level')} error={errors.level}>
@@ -177,8 +178,8 @@ export default function Signup() {
           {step === 2 && (
             <>
               <p className="text-sm text-muted">We only contact your guardian in an emergency.</p>
-              <Field label="Guardian’s full name" icon="users" value={form.guardianName} onChange={set('guardianName')} error={errors.guardianName} />
-              <Field label="Guardian’s phone" icon="phone" type="tel" placeholder="020 123 4567" value={form.guardianPhone} onChange={set('guardianPhone')} error={errors.guardianPhone} />
+              <Field label="Guardian’s full name (optional)" icon="users" value={form.guardianName} onChange={set('guardianName')} error={errors.guardianName} />
+              <Field label="Guardian’s phone (optional)" icon="phone" type="tel" placeholder="020 123 4567" value={form.guardianPhone} onChange={set('guardianPhone')} error={errors.guardianPhone} />
               <Field label="Relationship (optional)" icon="user" placeholder="e.g. Mother" value={form.guardianRelation} onChange={set('guardianRelation')} />
             </>
           )}
@@ -186,6 +187,36 @@ export default function Signup() {
           {step === 3 && (
             <>
               <PasswordField label="Create password" value={form.password} onChange={set('password')} error={errors.password} autoComplete="new-password" />
+              {form.password && (
+                <div className="row" style={{ gap: 8 }}>
+                  <div className="grow progress progress--light" aria-hidden>
+                    <div
+                      className="progress__fill"
+                      style={{ width: `${(strength / 3) * 100}%`, background: ['', 'var(--red)', 'var(--amber)', 'var(--green)'][strength] }}
+                    />
+                  </div>
+                  <span className="text-xs bold" style={{ color: ['', 'var(--red)', '#B45309', 'var(--green)'][strength] }}>
+                    {STRENGTH_LABEL[strength]}
+                  </span>
+                </div>
+              )}
+              {form.password && strength < 3 && (
+                <div className="note note--amber" style={{ flexDirection: 'column', gap: 8 }}>
+                  <div>
+                    <b>Try a stronger password</b>
+                    Easy to remember, hard to guess:
+                  </div>
+                  <code style={{ fontSize: 15, fontWeight: 700, color: 'var(--ink)', background: '#fff', padding: '8px 10px', borderRadius: 8 }}>{suggestion}</code>
+                  <div className="btn-row">
+                    <Button size="sm" onClick={() => setForm({ ...form, password: suggestion, confirm: suggestion })}>
+                      Use this password
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => setSuggestion(suggestPassword())}>
+                      Show another
+                    </Button>
+                  </div>
+                </div>
+              )}
               <div className="rules" aria-live="polite">
                 {PASSWORD_RULES.map((rule) => {
                   const ok = rule.test(form.password);

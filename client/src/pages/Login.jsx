@@ -6,6 +6,7 @@ import Icon from '../components/Icon';
 import { Button, Field, PasswordField } from '../components/ui';
 import { contacts } from '../services/mockData';
 import { USE_MOCK } from '../services/api';
+import { isUgEmail, UG_EMAIL_ERROR } from '../utils/validation';
 
 export default function Login() {
   const { login } = useAuth();
@@ -17,19 +18,33 @@ export default function Login() {
 
   const update = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  async function doLogin(email, password) {
     setError('');
+    if (!isUgEmail(email)) {
+      setError(UG_EMAIL_ERROR);
+      return;
+    }
     setBusy(true);
     try {
-      const user = await login(form.email.trim(), form.password);
-      const fallback = user.role === 'admin' ? '/admin' : '/home';
+      const user = await login(email.trim(), password);
+      const fallback = user.role === 'admin' ? '/admin' : user.verified ? '/home' : '/verify';
       navigate(location.state?.from || fallback, { replace: true });
     } catch (err) {
       setError(err?.response?.data?.message || err.message || 'Could not log in.');
     } finally {
       setBusy(false);
     }
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    doLogin(form.email, form.password);
+  }
+
+  // Presentation shortcuts
+  function demo(email) {
+    setForm({ email, password: 'demo' });
+    doLogin(email, 'demo');
   }
 
   return (
@@ -52,7 +67,7 @@ export default function Login() {
             icon="mail"
             type="email"
             autoComplete="email"
-            placeholder="you@st.ug.edu.gh"
+            placeholder="Your student email"
             value={form.email}
             onChange={update('email')}
           />
@@ -76,6 +91,23 @@ export default function Login() {
             {busy ? 'Logging in…' : 'Log in'}
           </Button>
 
+          {USE_MOCK && (
+            <div className="demo-box">
+              <span className="text-xs bold">Demo mode: any UG or UPSA email and any password works</span>
+              <div className="btn-row">
+                <Button size="sm" variant="soft" disabled={busy} onClick={() => demo('kasante@st.ug.edu.gh')}>
+                  Demo student
+                </Button>
+                <Button size="sm" variant="soft" disabled={busy} onClick={() => demo(`new.student${Math.floor(Math.random() * 900 + 100)}@st.ug.edu.gh`)}>
+                  New student
+                </Button>
+                <Button size="sm" variant="soft" disabled={busy} onClick={() => demo('admin@st.ug.edu.gh')}>
+                  Admin
+                </Button>
+              </div>
+            </div>
+          )}
+
           <p className="divider-text">New to Bani?</p>
 
           <div className="btn-row">
@@ -94,11 +126,6 @@ export default function Login() {
             </span>
           </div>
 
-          {USE_MOCK && (
-          <p className="text-xs text-muted" style={{ textAlign: 'center' }}>
-            Demo: any email and password logs in as a student. Emails starting with “admin” open the admin dashboard.
-          </p>
-          )}
         </form>
       </div>
     </div>

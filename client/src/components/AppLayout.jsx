@@ -1,7 +1,8 @@
 import { Outlet } from 'react-router-dom';
+import Bibi from './Bibi';
 import TabBar from './TabBar';
 
-// Wraps every student page: phone-width column + bottom navigation.
+// Wraps every student page: page column, navigation and the Bibi assistant.
 export default function AppLayout() {
   return (
     <div className="app">
@@ -9,6 +10,7 @@ export default function AppLayout() {
         <Outlet />
       </main>
       <TabBar />
+      <Bibi />
     </div>
   );
 }

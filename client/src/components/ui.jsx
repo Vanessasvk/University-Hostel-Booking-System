@@ -19,7 +19,7 @@ export function Button({ variant = 'primary', size, block, icon, to, children, c
       {children}
     </>
   );
-  if (to && /^(https?:|tel:|mailto:)/.test(to)) {
+  if (to && /^(https?:|tel:|mailto:|sms:)/.test(to)) {
     return (
       <a href={to} className={classes} {...props}>
         {content}
