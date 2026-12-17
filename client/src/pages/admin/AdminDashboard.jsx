@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import Icon from '../../components/Icon';
 import { Badge, Button, Card, ErrorMessage, Field, Loading, Toast, Toggle, useToast } from '../../components/ui';
 import { useAuth } from '../../context/AuthContext';
+import { USE_MOCK } from '../../services/api';
 import { decideRoomChange, getAdminDashboard, savePenaltyPolicy, sendReminder, TODAY } from '../../services/hostelService';
 import { formatGHS, initials } from '../../utils/format';
 import { calculatePenalty } from '../../utils/penalty';
@@ -34,7 +35,7 @@ function downloadCsv(rows, filename) {
 }
 
 export default function AdminDashboard() {
-  const { user, logout } = useAuth();
+  const { user, logout, login } = useAuth();
   const navigate = useNavigate();
   const { data, loading, error, reload } = useAsync(getAdminDashboard, []);
   const [requests, setRequests] = useState([]);
@@ -95,10 +96,21 @@ export default function AdminDashboard() {
             {label === 'Room changes' && pendingCount > 0 && <span className="badge">{pendingCount}</span>}
           </button>
         ))}
+        {USE_MOCK && (
+          <button
+            type="button"
+            className="admin__nav"
+            style={{ marginTop: 'auto' }}
+            onClick={() => login('kasante@st.ug.edu.gh', 'demo').then(() => navigate('/home'))}
+          >
+            <Icon name="user" size={18} />
+            Switch to student view
+          </button>
+        )}
         <button
           type="button"
           className="admin__nav"
-          style={{ marginTop: 'auto' }}
+          style={USE_MOCK ? undefined : { marginTop: 'auto' }}
           onClick={() => {
             logout();
             navigate('/login');
@@ -120,6 +132,11 @@ export default function AdminDashboard() {
             <span className="sr-only">Search</span>
             <input className="field__input" style={{ padding: '10px 0', fontSize: 13 }} placeholder="Search student, room or ID" value={search} onChange={(e) => setSearch(e.target.value)} />
           </label>
+          {USE_MOCK && (
+            <Button size="sm" variant="soft" icon="user" onClick={() => login('kasante@st.ug.edu.gh', 'demo').then(() => navigate('/home'))}>
+              Student view
+            </Button>
+          )}
           <button type="button" className="round-btn" style={{ width: 40, height: 40 }} aria-label="Notifications">
             <Icon name="bell" size={18} />
           </button>

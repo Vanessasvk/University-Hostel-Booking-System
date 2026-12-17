@@ -1391,3 +1391,27 @@ textarea.field__input {
 .demo-box .btn-row {
   flex-wrap: wrap;
 }
+
+/* Demo: switch between student and admin views */
+.switch-view {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  padding: 14px;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  background: var(--white);
+  color: var(--navy);
+  font: inherit;
+  cursor: pointer;
+}
+
+.tabbar__switch {
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  margin-top: 8px;
+}

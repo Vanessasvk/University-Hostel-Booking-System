@@ -4,6 +4,9 @@ import Icon from '../components/Icon';
 import { Badge, Card, ErrorMessage, IconTile, Loading, SectionHeader } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 import { getProfile } from '../services/hostelService';
+import { USE_MOCK } from '../services/api';
+
+const DEMO_ADMIN = 'admin@st.ug.edu.gh';
 import { formatDate, initials, maskPhone } from '../utils/format';
 import useAsync from '../utils/useAsync';
 
@@ -42,7 +45,7 @@ function NavRow({ icon, label, sub, danger, onClick }) {
 
 export default function Profile() {
   const navigate = useNavigate();
-  const { logout } = useAuth();
+  const { logout, login } = useAuth();
   const { data: p, loading, error, reload } = useAsync(getProfile, []);
 
   if (loading) return <Loading />;
@@ -122,6 +125,11 @@ export default function Profile() {
         <NavRow icon="star" label="Rate Bani" sub="Share your experience" onClick={() => navigate('/reviews')} />
         <NavRow icon="doc" label="Tenancy agreement" sub="Signed · 2026/27" />
       </Card>
+      {USE_MOCK && (
+        <Card flush>
+          <NavRow icon="grid" label="Switch to admin view" sub="Demo: see the hall office dashboard" onClick={() => login(DEMO_ADMIN, 'demo').then(() => navigate('/admin'))} />
+        </Card>
+      )}
       <Card flush>
         <NavRow
           icon="logout"
