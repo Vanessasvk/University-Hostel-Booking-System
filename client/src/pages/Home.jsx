@@ -1,5 +1,6 @@
 // Screen 03 · Home
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { USE_MOCK } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import Icon from '../components/Icon';
 import { Badge, Button, Card, IconTile, Loading, ErrorMessage, SectionHeader } from '../components/ui';
@@ -52,7 +53,8 @@ function SetupSteps({ booking, plan }) {
 }
 
 export default function Home() {
-  const { user } = useAuth();
+  const { user, login } = useAuth();
+  const navigate = useNavigate();
   const version = useDbVersion();
   const { data, loading, error, reload } = useAsync(getHome, [version]);
 
@@ -185,6 +187,17 @@ export default function Home() {
         </div>
         <Button to="/reviews">Rate</Button>
       </div>
+
+      {USE_MOCK && (
+        <button type="button" className="switch-view" onClick={() => login('admin@st.ug.edu.gh', 'demo').then(() => navigate('/admin'))}>
+          <Icon name="grid" size={18} />
+          <span className="grow">
+            <b>Switch to admin view</b>
+            <span className="text-xs text-muted" style={{ display: 'block' }}>Demo: see what the hall office sees</span>
+          </span>
+          <Icon name="chev" size={18} />
+        </button>
+      )}
     </>
   );
 }

@@ -1,4 +1,6 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { USE_MOCK } from '../services/api';
 import Icon from './Icon';
 import { unreadCount } from '../services/hostelService';
 import useDbVersion from '../utils/useDb';
@@ -14,6 +16,8 @@ const TABS = [
 export default function TabBar() {
   useDbVersion(); // keeps the unread count fresh
   const unread = unreadCount();
+  const { login } = useAuth();
+  const navigate = useNavigate();
   return (
     <nav className="tabbar" aria-label="Main">
       <div className="tabbar__brand">
@@ -39,6 +43,16 @@ export default function TabBar() {
         <Icon name="user" size={22} />
         Profile
       </NavLink>
+      {USE_MOCK && (
+        <button
+          type="button"
+          className="tabbar__item--desktop tabbar__switch"
+          onClick={() => login('admin@st.ug.edu.gh', 'demo').then(() => navigate('/admin'))}
+        >
+          <Icon name="grid" size={22} />
+          Switch to admin view
+        </button>
+      )}
     </nav>
   );
 }
