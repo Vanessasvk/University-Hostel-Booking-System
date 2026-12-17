@@ -129,7 +129,12 @@ export async function getHome() {
   const rec = requireRecord();
   return wait({
     booking: rec.booking,
-    notices: mock.notices,
+    notices: [
+      ...(db().admin?.notices || [])
+        .filter((n) => n.audience === 'All residents' || (rec.booking?.block || '').startsWith(n.audience))
+        .map((n) => ({ id: n.id, title: n.title, body: n.body, tone: n.urgent ? 'red' : 'blue' })),
+      ...mock.notices,
+    ],
     plan: rec.plan,
     payments: rec.payments,
     studyRoom: studyRoomState(),
@@ -142,7 +147,7 @@ export async function getRooms({ block, size, ac } = {}) {
   if (!USE_MOCK) return api.get('/rooms', { params: { block, size, ac } }).then(body);
   const taken = db().bedsTaken;
   const list = mock.rooms
-    .map((r) => ({ ...r, bedsLeft: Math.max(0, r.bedsLeft - (taken[r.id] || 0)) }))
+    .map((r) => ({ ...r, price: db().admin?.prices?.[r.id] ?? r.price, bedsLeft: Math.max(0, r.bedsLeft - (taken[r.id] || 0)) }))
     .filter((r) => (!block || r.block === block) && (!size || r.size === size) && (!ac || r.ac));
   return wait({ rooms: list, booking: getRecord()?.booking || null, gender: getRecord()?.profile.gender });
 }
@@ -153,7 +158,8 @@ export async function bookRoom(roomId) {
   if (!USE_MOCK) return api.post('/bookings', { roomId }).then(body);
   const rec = requireRecord();
   if (rec.booking) return fail('You already have a room. Use “Request a room change” instead.');
-  const room = mock.rooms.find((r) => r.id === roomId);
+  const base = mock.rooms.find((r) => r.id === roomId);
+  const room = base && { ...base, price: db().admin?.prices?.[roomId] ?? base.price };
   const taken = db().bedsTaken[roomId] || 0;
   if (!room || room.bedsLeft - taken <= 0) return fail('Sorry, that room just filled up. Please pick another.');
   if (rec.profile.gender && room.gender !== rec.profile.gender) return fail(`This room is for ${room.gender.toLowerCase()} students.`);
@@ -274,6 +280,12 @@ export async function makePayment({ scope, method, detail }) {
 
 export async function requestWaiver(instalmentNo, reason) {
   if (!USE_MOCK) return api.post(`/instalments/${instalmentNo}/waiver`, { reason }).then(body);
+  updateRecord((r) => {
+    const inst = r.plan?.instalments.find((i) => i.no === Number(instalmentNo));
+    const today = r.plan?.today || todayISO();
+    const pen = inst ? calculatePenalty({ amount: inst.amount, dueDate: inst.dueDate, today }).penalty : 0;
+    r.waivers = [{ id: `WV-${100 + Math.floor(Math.random() * 800)}`, instalment: Number(instalmentNo), amount: pen, reason, date: todayISO(), status: 'Pending' }, ...(r.waivers || [])];
+  });
   updateRecord((r) => addNotification(r, { title: 'Waiver request sent', body: `Instalment ${instalmentNo}: the hall office will reply within 3 working days.`, kind: 'payment', link: '/payments/instalments' }));
   return wait({ ok: true, instalmentNo, reason });
 }
